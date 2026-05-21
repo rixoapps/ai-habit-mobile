@@ -9,20 +9,20 @@ import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 
 function getDevMenuHint() {
   if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
+    return <Text style={styles.devMenuHint}>use browser devtools</Text>;
   }
   if (Device.isDevice) {
     return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
+      <Text style={styles.devMenuHint}>
+        shake device or press <Text style={styles.codeShortcut}>m</Text> in terminal
+      </Text>
     );
   }
   const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <Text style={styles.devMenuHint}>
+      press <Text style={styles.codeShortcut}>{shortcut}</Text>
+    </Text>
   );
 }
 
@@ -80,7 +80,9 @@ export default function HomeScreen() {
           />
         ))}
 
-        <HintRow title="Dev tools" hint={getDevMenuHint()} />
+        <View style={styles.devMenuContainer}>
+          {getDevMenuHint()}
+        </View>
 
         {Platform.OS === 'web' && <WebBadge />}
       </SafeAreaView>
@@ -133,5 +135,17 @@ const styles = StyleSheet.create({
   completedText: {
     textDecorationLine: 'line-through',
     color: '#bdc3c7',
+  },
+  devMenuContainer: {
+    marginTop: Spacing.three,
+    alignItems: 'center',
+  },
+  devMenuHint: {
+    color: '#ecf0f1',
+    fontSize: 14,
+  },
+  codeShortcut: {
+    color: '#3498db',
+    fontWeight: 'bold',
   },
 });
