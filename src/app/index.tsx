@@ -1,12 +1,10 @@
+import React, { useState } from 'react';
 import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 
 function getDevMenuHint() {
@@ -28,32 +26,61 @@ function getDevMenuHint() {
   );
 }
 
+const HabitCard = ({ habit, isCompleted, onToggleComplete }) => {
+  return (
+    <ThemedView style={styles.habitCard} lightColor="#2c3e50" darkColor="#ecf0f1">
+      <TouchableOpacity onPress={onToggleComplete}>
+        <Text style={[styles.habitText, isCompleted && styles.completedText]}>
+          {habit}
+        </Text>
+      </TouchableOpacity>
+    </ThemedView>
+  );
+};
+
 export default function HomeScreen() {
+  const [habits, setHabits] = useState([]);
+  const [newHabit, setNewHabit] = useState('');
+
+  const addHabit = () => {
+    if (newHabit.trim()) {
+      setHabits([...habits, { habit: newHabit, completed: false }]);
+      setNewHabit('');
+    }
+  };
+
+  const toggleComplete = (index) => {
+    const updatedHabits = habits.map((habit, i) =>
+      i === index ? { ...habit, completed: !habit.completed } : habit
+    );
+    setHabits(updatedHabits);
+  };
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
+        <ThemedText type="title" style={styles.title}>
+          Habit Tracker
         </ThemedText>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+        <TextInput
+          style={styles.input}
+          placeholder="Add a new habit"
+          value={newHabit}
+          onChangeText={setNewHabit}
+          onSubmitEditing={addHabit}
+        />
+
+        {habits.map((habit, index) => (
+          <HabitCard
+            key={index}
+            habit={habit.habit}
+            isCompleted={habit.completed}
+            onToggleComplete={() => toggleComplete(index)}
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        ))}
+
+        <HintRow title="Dev tools" hint={getDevMenuHint()} />
 
         {Platform.OS === 'web' && <WebBadge />}
       </SafeAreaView>
@@ -65,7 +92,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
-    flexDirection: 'row',
+    flexDirection: 'column',
+    backgroundColor: '#2c3e50',
   },
   safeArea: {
     flex: 1,
@@ -75,24 +103,35 @@ const styles = StyleSheet.create({
     paddingBottom: BottomTabInset + Spacing.three,
     maxWidth: MaxContentWidth,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
   title: {
     textAlign: 'center',
+    color: '#ecf0f1',
+    fontSize: 24,
+    fontWeight: 'bold',
   },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
+  input: {
+    width: '80%',
+    padding: Spacing.four,
+    borderWidth: 1,
+    borderColor: '#ecf0f1',
     borderRadius: Spacing.four,
+    color: '#ecf0f1',
+    backgroundColor: '#34495e',
+  },
+  habitCard: {
+    width: '80%',
+    padding: Spacing.four,
+    marginVertical: Spacing.two,
+    borderRadius: Spacing.four,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  habitText: {
+    color: '#ecf0f1',
+    fontSize: 16,
+  },
+  completedText: {
+    textDecorationLine: 'line-through',
+    color: '#bdc3c7',
   },
 });
